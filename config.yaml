@@ -1,0 +1,78 @@
+project:
+  name: "Sentiment Drift Analysis and Public Opinion Trend Forecasting on Twitter/X"
+  python_version: ">=3.10"
+  random_seed: 42
+
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  labeled_data: "data/labeled"
+  notebooks: "notebooks"
+  reports: "reports"
+  figures: "outputs/figures"
+  metrics: "outputs/metrics"
+
+crawling:
+  provider: "snscrape"
+  query: ""
+  language: "en"
+  since: null
+  until: null
+  max_items: 1000
+  output_file: "data/raw/tweets.csv"
+
+preprocessing:
+  text_column: "content"
+  datetime_column: "date"
+  lowercase: true
+  remove_urls: true
+  remove_mentions: true
+  remove_hashtag_symbol: true
+  normalize_whitespace: true
+  min_text_length: 3
+
+labeling:
+  labels:
+    - negative
+    - neutral
+    - positive
+  unlabeled_file: "data/processed/tweets_for_labeling.csv"
+  labeled_file: "data/labeled/tweets_labeled.csv"
+
+modeling:
+  task: "sentiment-classification"
+  baseline_models:
+    - "tfidf_logistic_regression"
+    - "vinai/bertweet-base"
+    - "cardiffnlp/twitter-roberta-base-sentiment-latest"
+  test_size: 0.2
+  metric_names:
+    - accuracy
+    - precision_macro
+    - recall_macro
+    - f1_macro
+
+drift:
+  time_column: "date"
+  sentiment_column: "sentiment"
+  window: "7D"
+  reference_window: "30D"
+  methods:
+    - "population_stability_index"
+    - "kl_divergence"
+    - "change_point_detection"
+
+forecasting:
+  target_column: "positive_ratio"
+  frequency: "D"
+  horizon_steps: 14
+  models:
+    - "moving_average"
+    - "arima"
+    - "exponential_smoothing"
+
+dashboard:
+  title: "Twitter/X Public Opinion Trends"
+  default_time_window: "30D"
+  metrics_file: "outputs/metrics/model_benchmark.csv"
+  figure_dir: "outputs/figures"
